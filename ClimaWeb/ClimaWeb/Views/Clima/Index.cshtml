@@ -1,0 +1,50 @@
+﻿@model ClimaWeb.Models.ClimaViewModel
+@using ClimaWeb.Models
+@{
+    ViewBag.Title = "Clima";
+}
+
+<h2>Clima actual en @Model.Ciudad</h2>
+
+<form method="get" action="@Url.Action("Index", "Clima")">
+    <select name="ciudad" class="form-control" style="max-width:300px; display:inline-block">
+        @foreach (var c in Model.Ciudades)
+        {
+            <option value="@c" @(c == Model.Ciudad ? "selected" : "")>@c</option>
+        }
+    </select>
+    <button type="submit" class="btn btn-primary">Consultar</button>
+    <a class="btn btn-default" href="@Url.Action("Index", "Clima", new { ciudad = "azar" })">Al azar</a>
+</form>
+
+@if (Model.Error != null)
+{
+    <div class="alert alert-danger" style="margin-top:20px">@Model.Error</div>
+}
+else
+{
+    var actual = Model.Clima.Current;
+    var diario = Model.Clima.Daily;
+    string color = actual.Temperatura >= 25 ? "text-danger" : (actual.Temperatura < 15 ? "text-primary" : "text-success");
+
+    <h1 class="@color" style="margin-top:20px">@actual.Temperatura °C</h1>
+    <p class="lead">@ClimaHelper.Descripcion(actual.Codigo)</p>
+
+    <table class="table table-bordered" style="max-width:380px">
+        <tr><th>Humedad</th><td>@actual.Humedad %</td></tr>
+        <tr><th>Viento</th><td>@actual.Viento km/h</td></tr>
+    </table>
+
+    <h4>Pronóstico de 3 días</h4>
+    <table class="table table-striped" style="max-width:380px">
+        <tr><th>Fecha</th><th>Máx</th><th>Mín</th></tr>
+        @for (int i = 0; i < diario.Fechas.Count; i++)
+        {
+            <tr>
+                <td>@diario.Fechas[i]</td>
+                <td>@diario.Maximas[i] °C</td>
+                <td>@diario.Minimas[i] °C</td>
+            </tr>
+        }
+    </table>
+}
